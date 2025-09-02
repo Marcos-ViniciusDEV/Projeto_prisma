@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Estado {
+  id        Int      @id @default(autoincrement())
+  discricao String   @db.VarChar(250)
+  sigla     String   @db.Char(3)
+  Cidade    Cidade[]
+}
+
+model Cidade {
+  id          Int           @id @default(autoincrement())
+  nome        String        @db.VarChar(100)
+  CEP         String        @db.VarChar(11)
+  discricao   String        @db.VarChar(250)
+  idEstado    Int
+  Estado      Estado        @relation(fields: [idEstado], references: [id])
+  Restaurante Restaurante[]
+  Funcionario Funcionario[]
+  Cliente     Cliente[]
+}
+
+model Restaurante {
+  id           Int           @id @default(autoincrement())
+  nome         String        @db.VarChar(150)
+  RazaoSocial  String        @db.VarChar(200)
+  Enderenco    String        @db.VarChar(300)
+  idCidade     Int
+  Cidade       Cidade        @relation(fields: [idCidade], references: [id])
+  Cardapio     Cardapio[]
+  Funcionario  Funcionario[]
+}
+
+model Cardapio {
+  id            Int         @id @default(autoincrement())
+  idRestaurante Int
+  Restaurante   Restaurante @relation(fields: [idRestaurante], references: [id])
+  Produtos      Produtos[]
+}
+
+model Produtos {
+  id                  Int                   @id @default(autoincrement())
+  nome                String                @db.VarChar(100)
+  tempoPreparo        String                @db.VarChar(150)
+  Quantidade          Int
+  PrecoUnitario       Decimal?              @db.Decimal(10, 2)
+  idCardapio          Int
+  Cardapio            Cardapio              @relation(fields: [idCardapio], references: [id])
+  FuncionarioProdutos FuncionarioProdutos[]
+}
+
+model PedidosProdutos {
+  id        Int     @id @default(autoincrement())
+  idPedidos Int
+  Pedidos   Pedidos @relation(fields: [idPedidos], references: [id])
+}
+
+model Funcionario {
+  id                  Int                   @id @default(autoincrement())
+  nome                String                @db.VarChar(200)
+  Endereco            String                @db.VarChar(300)
+  CPF                 String                @db.VarChar(11)
+  idCidade            Int
+  idRestaurante       Int
+  Cidade              Cidade                @relation(fields: [idCidade], references: [id])
+  Restaurante         Restaurante           @relation(fields: [idRestaurante], references: [id])
+  FuncionarioProdutos FuncionarioProdutos[]
+  Pedidos             Pedidos[]
+}
+
+model FuncionarioProdutos {
+  id            Int         @id @default(autoincrement())
+  idProdutos    Int
+  idFuncionario Int
+  Produtos      Produtos    @relation(fields: [idProdutos], references: [id])
+  Funcionario   Funcionario @relation(fields: [idFuncionario], references: [id])
+}
+
+model Cliente {
+  id          Int       @id @default(autoincrement())
+  nome        String
+  CPF         String    @db.VarChar(11)
+  endereco    String    @db.VarChar(300)
+  naturezaPG  String    @db.VarChar(100)
+  celular     String?   @db.VarChar(15)
+  idCidade    Int
+  Cidade      Cidade    @relation(fields: [idCidade], references: [id])
+  Pedidos     Pedidos[]
+}
+
+model Pedidos {
+  id              Int               @id @default(autoincrement())
+  enderecoEntrega String            @db.VarChar(300)
+  recibimentoPG   Boolean
+  statusPedido    String?           @db.VarChar(100)
+  idCliente       Int
+  idFuncionario   Int
+  Cliente         Cliente           @relation(fields: [idCliente], references: [id])
+  Funcionario     Funcionario       @relation(fields: [idFuncionario], references: [id])
+  PedidosProdutos PedidosProdutos[]
+}
+

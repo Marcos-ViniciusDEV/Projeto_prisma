@@ -1,7 +1,18 @@
-import { Router } from 'express';
-
+import { Router } from "express";
 export const mainRouter = Router();
 
-mainRouter.get('/ping', (req, res) => {
-    res.json({ pong: true });
-});
+import { clientesObj } from "../controllers/clientes";
+import { funcionarioObj } from "../controllers/funcionario";
+import { produtosObj } from "../controllers/produtos";
+
+mainRouter.get("/clientes", clientesObj.listandoClintes);
+
+mainRouter.get("/clientes/:id", clientesObj.listandoClientesId);
+
+mainRouter.delete("/clientes/:id", clientesObj.deletandoClienteId);
+
+mainRouter.post("/clientes", clientesObj.addCliente);
+
+mainRouter.get("/produtos", produtosObj.listandoProdutos);
+
+mainRouter.get("/funcionario", funcionarioObj.listandoFuncionario);
